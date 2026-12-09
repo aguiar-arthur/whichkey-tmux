@@ -235,3 +235,18 @@ of problems.
 The project does not ship a Nix flake or package. Install with TPM or a
 clone (README). Supporting a package means a CI job and a lock file to
 keep current for a channel the maintainer does not use.
+
+## 23. A group is any binding that starts with `switch-client -T`
+
+**Problem.** Groups were only bindings that were exactly
+`switch-client -T <table>`. A group that also shows a message
+(`{ switch-client -T resize ; display-message resize }`) got no submenu in
+the catalog, no popup of its own, and its keys were missing from the
+search.
+**Decision.** `WK_GROUP_RE` also takes `switch-client -T <table>` followed
+by more commands (`list-keys` prints a `{ }` block as a `\;` sequence). The
+popup and the search press the key, so the whole binding runs. The catalog
+opens the group's menu without running the commands after the switch.
+**Rejected.** Pressing the key from the catalog, then opening the menu: the
+client would be left in the group's table if the menu is closed with
+Escape.

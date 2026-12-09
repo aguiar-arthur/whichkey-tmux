@@ -221,11 +221,13 @@ tmux() {
 	printf 'd%s%skill-pane\n' "$WK_SEP" "$WK_SEP"
 	printf 'G%sLazygit%sdisplay-popup -E lazygit\n' "$WK_SEP" "$WK_SEP"
 	printf 'g%s%sswitch-client -T git\n' "$WK_SEP" "$WK_SEP"
+	printf 'R%s%sswitch-client -T resize \\; display-message resize\n' "$WK_SEP" "$WK_SEP"
+	printf 'S%s%sswitch-client -T s2 -c x\n' "$WK_SEP" "$WK_SEP"
 }
 load_bindings prefix
-check "load_bindings keys" "c d G g" "${WK_KEYS[*]}"
-check "load_bindings user vs default" "0 1 1 1" "${WK_IS_USER[*]}"
-check "load_bindings groups" "|||git" "${WK_GROUP[0]}|${WK_GROUP[1]}|${WK_GROUP[2]}|${WK_GROUP[3]}"
+check "load_bindings keys" "c d G g R S" "${WK_KEYS[*]}"
+check "load_bindings user vs default" "0 1 1 1 1 1" "${WK_IS_USER[*]}"
+check "load_bindings groups" "|||git|resize|" "${WK_GROUP[0]}|${WK_GROUP[1]}|${WK_GROUP[2]}|${WK_GROUP[3]}|${WK_GROUP[4]}|${WK_GROUP[5]}"
 excluded() { is_excluded "$@" && echo yes || echo no; }
 check "is_excluded: default pattern, a default" "yes no" "$(WK_KEYS[0]=5 && excluded 0 '') $(excluded 0 '')"
 check "is_excluded: default pattern never hides yours" no "$(WK_KEYS[2]=5 && excluded 2 '')"

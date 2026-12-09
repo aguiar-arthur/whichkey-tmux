@@ -273,7 +273,7 @@ arrays):
 | `WK_NOTES` | `bind -N` note, or empty |
 | `WK_COMMANDS` | the bound command, as `list-keys` prints it |
 | `WK_IS_USER` | 1 if the line differs from tmux's built-in binding |
-| `WK_GROUP` | for `switch-client -T <name>` alone, `<name>`; else empty |
+| `WK_GROUP` | for `switch-client -T <name>`, alone or first in a sequence, `<name>`; else empty |
 
 `list_bindings` gets `key SEP note SEP command` lines in one of three ways
 (tmux-compatibility.md has the reasons):
