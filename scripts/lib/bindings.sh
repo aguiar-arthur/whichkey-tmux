@@ -4,8 +4,10 @@
 
 WK_BINDING_FORMAT="#{key_string}$WK_SEP#{key_note}$WK_SEP#{key_command}"
 
-# A binding that only switches to another key table is a group.
-WK_GROUP_RE='^switch-client -T ([^ ]+)$'
+# A binding that switches to another key table is a group, alone or with
+# more commands after it ("switch-client -T git \; display-message git",
+# as list-keys prints a sequence or a { } block).
+WK_GROUP_RE='^switch-client -T ([^ ]+)( \\; .*)?$'
 
 # list_bindings <var> <table> [<tmux option>...]: the bindings of <table>, one
 # WK_BINDING_FORMAT line each. The tmux options (e.g. -L socket) select

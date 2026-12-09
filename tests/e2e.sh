@@ -85,6 +85,8 @@ bind '~' set -g @wk-test tilde
 bind '\' set -g @wk-test backslash
 bind -N "Enter group" g switch-client -T wkgroup
 bind -T wkgroup a set -g @wk-test group-a
+bind -N "+compound" K { switch-client -T wkcompound ; set -g @wk-entered yes }
+bind -T wkcompound a set -g @wk-test compound-a
 bind Up set -g @wk-test Up
 bind C-Up set -g @wk-test C-Up
 bind Home set -g @wk-test Home
@@ -278,6 +280,13 @@ expect_fired "group submenu runs its binding" group-a
 
 open " prefix " C-b Space
 mark
+typed K
+expect_drawn "menu: a group with more commands opens its submenu" " wkcompound "
+typed a
+expect_fired "its submenu runs its binding" compound-a
+
+open " prefix " C-b Space
+mark
 typed /
 expect_drawn "the catalog's Search item opens the search" "esc close"
 mark
@@ -285,6 +294,13 @@ typed group-a
 expect_drawn "search shows the whole key sequence" "C-b g a"
 typed '\r'
 expect_fired "search runs a binding inside a group" group-a
+
+open "esc close" C-b /
+mark
+typed compound-a
+expect_drawn "search reaches a group with more commands" "C-b K a"
+typed '\r'
+expect_fired "search runs a binding inside it" compound-a
 
 open "esc close" C-b /
 # X, then BSpace deletes it.
@@ -363,6 +379,15 @@ expect_drawn "popup follows a group key" " wkgroup "
 expect_drawn "a group popup's title shows the path" "prefix › wkgroup"
 key a
 expect_fired "group popup runs its binding" group-a
+
+t set -gu @wk-entered
+open "Enter group" C-b
+mark
+key K
+expect_drawn "popup follows a group with more commands" " wkcompound "
+check "the group's other commands ran" yes "$(t show -gqv @wk-entered)"
+key a
+expect_fired "its popup runs its binding" compound-a
 
 # Wait for the grid, which popup.sh draws once its input is raw: tmux draws
 # the title before that, and a \177 typed in between is eaten as "erase".

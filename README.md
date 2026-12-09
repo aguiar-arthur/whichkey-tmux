@@ -99,6 +99,16 @@ bind -T git -N "Status" s display-popup -E "git status | less"
 A binding without a note shows its command instead. `doctor.sh` lists those
 bindings.
 
+A group is any binding that starts with `switch-client -T <table>`, so it may
+do more after switching, such as showing a message:
+
+```tmux
+bind -N "+resize" R { switch-client -T resize ; display-message "resize" }
+```
+
+The popup and the search run the whole binding. The catalog only opens the
+group's menu, without running the commands after `switch-client`.
+
 ### Get started with groups
 
 [`examples/starter.conf`](examples/starter.conf) has three noted groups,
