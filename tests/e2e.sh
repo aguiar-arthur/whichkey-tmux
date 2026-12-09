@@ -342,7 +342,9 @@ stop
 start 24
 # Short client: several pages, with your bindings on the first one.
 open "prefix (1/" C-b Space
-if drawn "Enter group" && ! drawn "Choose a window"; then
+# Any of yours (which binding comes first depends on the tmux version), and
+# none of tmux's.
+if drawn "@wk-test" && ! drawn "Choose a window"; then
 	pass "page 1 lists your bindings before tmux defaults"
 else
 	fail "page 1 does not start with your bindings"
