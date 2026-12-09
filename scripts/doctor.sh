@@ -44,7 +44,8 @@ read_settings() {
 		prefix_option '#{prefix}' \
 		prefix '#{@whichkey-prefix}' \
 		prefix2 '#{@whichkey-prefix2}' \
-		debug '#{@whichkey-debug}'
+		debug '#{@whichkey-debug}' \
+		escape_time '#{escape-time}'
 	delay=${delay:-$WK_DEFAULT_DELAY}
 }
 
@@ -99,6 +100,15 @@ check_auto() {
 			problem "auto mode: $key no longer shows the popup in:$missing. Something rebound it after the plugin loaded: load the plugin last in tmux.conf"
 		fi
 	done
+}
+
+# check_escape_time: tmux holds a lone Escape for escape-time before the
+# popup, the search or the catalog gets it, so a long one makes closing
+# them slow (500 ms is the default before tmux 3.5).
+check_escape_time() {
+	case $escape_time in '' | *[!0-9]*) return ;; esac
+	[ "$escape_time" -gt 100 ] || return 0
+	info "escape-time is $escape_time ms: Escape closes the popup, the search and the catalog only after that long. set -s escape-time 10 makes it quick"
 }
 
 # review_bindings: list your bindings without a note, and those that
@@ -173,6 +183,7 @@ main() {
 	check_tool catalog root "$bound_root_key" menu.sh
 	check_tool search prefix "$bound_search_key" search.sh
 	check_auto
+	check_escape_time
 	case $debug in
 	on | yes | 1) info "debug log on: $WK_DEBUG_LOG (turn @whichkey-debug off when done)" ;;
 	esac
