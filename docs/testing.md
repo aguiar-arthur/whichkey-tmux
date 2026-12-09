@@ -134,6 +134,17 @@ a call (`before`, `call_with`) and at the number of calls.
 
 When a new tmux is released, add it to the matrix.
 
+Every job has a `timeout-minutes`, and a newer push to the same branch
+cancels the run before it. Checkouts set `persist-credentials: false`.
+
+## Security (.github/workflows/security.yml)
+
+On every push, pull request and weekly: gitleaks scans the history for
+secrets, and zizmor audits the workflows (action pins, credentials,
+injection). Every action is pinned to a commit with its version in a
+comment; Dependabot proposes updates monthly. To run zizmor locally:
+`uvx zizmor .github/workflows`.
+
 ### Reading a CI failure
 
 ```sh

@@ -49,7 +49,8 @@ examples/starter.conf  noted groups for users to copy; e2e loads it
 tests/unit.sh          lib/ functions with a fake tmux()
 tests/e2e.sh           real server + clients on pseudo-terminals (tests/pty_run.py)
 docs/                  internals docs; demo.tape/demo.conf record demo.gif
-.github/workflows/     ci.yml (lint, unit, e2e matrix tmux 3.4-3.8 + macOS), demo.yml
+.github/workflows/     ci.yml (lint, unit, e2e matrix tmux 3.4-3.8 + macOS), demo.yml,
+                       security.yml (gitleaks, zizmor)
 ```
 
 ## Rules you must follow
