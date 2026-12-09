@@ -174,9 +174,15 @@ start() {
 	main=$client
 }
 
-# Client output since the last mark contains <text>.
+# Client output since the last mark contains <text>. Escape sequences are
+# dropped first: tmux can flush its output, and so interrupt a word with
+# them, anywhere ("+E\e[?25l...nter group").
 mark() { log_mark=$(wc -c <"$LOG"); }
-drawn() { tail -c +$((log_mark + 1)) "$LOG" | LC_ALL=C grep -aqF -- "$1"; }
+drawn() {
+	tail -c +$((log_mark + 1)) "$LOG" |
+		LC_ALL=C perl -pe 's/\e(\[[0-?]*[ -\/]*[@-~]|[()][0-9A-Za-z])//g' |
+		LC_ALL=C grep -aqF -- "$1"
+}
 
 # key <key...>: press keys on the client by name, no waiting.
 key() {

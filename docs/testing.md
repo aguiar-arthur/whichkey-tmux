@@ -72,7 +72,7 @@ a call (`before`, `call_with`) and at the number of calls.
 | `key <key>...` | `send-keys -c $client -K` (single characters as `-H` hex) |
 | `typed <bytes>` | write raw bytes (`printf %b`) to the main client's terminal |
 | `close_popup` | type Escape and wait until the main client is back in the root table |
-| `mark` / `drawn <text>` | has `<text>` been drawn since the mark? (greps the client log) |
+| `mark` / `drawn <text>` | has `<text>` been drawn since the mark? (greps the client log, escape sequences removed) |
 | `open <text> <key>...` | mark, press keys, wait until `<text>` is drawn |
 | `wait_for <cmd...>` | poll a command for up to 3 s |
 | `expect_fired <name> <value>` | wait for `@wk-test` = value, check, reset it |
@@ -94,7 +94,9 @@ a call (`before`, `call_with`) and at the number of calls.
   test.
 - **`drawn` checks bytes, not the screen.** Text that was drawn and then
   scrolled away still matches. To see what the user sees, look at a picture
-  (the demo screenshots).
+  (the demo screenshots). It drops escape sequences before matching: tmux
+  flushes its output wherever a buffer fills, and a label can arrive cut in
+  two by a cursor or colour sequence (`+E\e[?25l…nter group`).
 - **Close what you open, and wait for it**: a popup left open swallows the
   next keys. Use `close_popup`: tmux holds a typed Escape for `escape-time`
   (500 ms by default on tmux 3.4; the test config sets 10 ms), so the next
