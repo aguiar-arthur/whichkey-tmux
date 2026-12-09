@@ -540,6 +540,11 @@ doctor_says() {
 doctor_says "the popup is set up" "popup after 100 ms on C-x (prefix)"
 doctor_says "a binding without a note" "@wk-test q"
 doctor_says "a binding that replaces a default" "was: "
+t set -s escape-time 500
+t run-shell "$ROOT/scripts/doctor.sh >'$WORK/doctor.txt'; echo \$? >'$WORK/doctor.rc'"
+doctor_says "a long escape-time" "escape-time is 500 ms"
+check "a long escape-time is advice, not a problem" 0 "$(cat "$WORK/doctor.rc")"
+t set -s escape-time 10
 t set -g prefix C-b
 t run-shell "$ROOT/scripts/doctor.sh >'$WORK/doctor.txt'; echo \$? >'$WORK/doctor.rc'"
 check "doctor counts a prefix set after the plugin" 1 "$(cat "$WORK/doctor.rc")"

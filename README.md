@@ -152,7 +152,8 @@ set -g theme terminal
 
 Run it in a tmux pane, or from tmux with `prefix :` and
 `run-shell <path>/scripts/doctor.sh`. It checks the tmux version and that
-each key the plugin bound still does its job. It notices, for example, when
+each key the plugin bound still does its job, and says when a long
+`escape-time` makes Escape slow to close the popup. It notices, for example, when
 something set the prefix after the plugin loaded. Then it lists your bindings
 without a note and the tmux defaults you have replaced. It exits with the
 number of problems found, so it also works in scripts.
@@ -194,6 +195,10 @@ Start with `scripts/doctor.sh`: it names most problems and how to fix them.
 **The popup never shows.** Reload the config (`tmux source-file
 ~/.tmux.conf`). Auto mode is set up when the plugin loads, so load it after
 anything else that sets the prefix.
+
+**Escape takes a moment to close the popup.** tmux waits `escape-time`
+after an Escape to see whether more keys follow (500 ms by default before
+tmux 3.5). `set -s escape-time 10` makes it quick.
 
 **Something else is wrong.** `set -g @whichkey-debug on`, reload, reproduce,
 and look at `~/.cache/whichkey-tmux/debug.log`. The log contains the commands
