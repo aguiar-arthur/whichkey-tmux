@@ -22,6 +22,7 @@ source "$CURRENT_DIR/lib/automode.sh"
 # shellcheck source=lib/debug.sh
 source "$CURRENT_DIR/lib/debug.sh"
 
+utf8_locale
 problems=0
 
 good() { printf '  ✓ %s\n' "$*"; }

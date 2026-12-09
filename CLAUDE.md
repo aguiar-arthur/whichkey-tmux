@@ -195,3 +195,7 @@ docs/                  internals docs; demo.tape/demo.conf record demo.gif
 - `drawn` grepped the client's raw bytes: tmux flushed mid-label
   (`+E\e[?25l…nter group`) and 18 checks failed on a correct popup. It now
   drops escape sequences first.
+- With a locale that is not UTF-8 (tmux started without `LANG`,
+  `LC_ALL=C`), `${#s}` and `${s:0:n}` count bytes: labels were cut inside
+  a character and `é` could not be typed into the search. Scripts that
+  measure or cut text call `utf8_locale` (quote.sh) first.

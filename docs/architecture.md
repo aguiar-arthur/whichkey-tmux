@@ -41,7 +41,8 @@ scripts/search.sh        Gathers the searchable bindings into a file, opens the 
 scripts/search-popup.sh  Runs inside the search popup: prompt, filtered list, runs the choice.
 scripts/doctor.sh        Health check: setup, bindings without notes, replaced defaults.
 scripts/lib/             Sourced libraries (no shebang, no side effects but variable definitions).
-  quote.sh               Quoting for the tmux parser, formats, argv and sh. Pure.
+  quote.sh               Quoting for the tmux parser, formats, argv and sh;
+                         utf8_locale. Pure.
   options.sh             WK_DEFAULT_* for every @whichkey-* option.
   tmux.sh                read_formats (many formats, one call), version_at_least.
   bindings.sh            Reads a key table (three ways, by tmux version), the defaults cache,

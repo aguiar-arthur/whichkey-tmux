@@ -43,6 +43,34 @@ sh_quote() {
 	printf -v "$1" "'%s'" "${2//$_sq/$_esc}"
 }
 
+# utf8_locale: make bash count and cut text by character. With a locale
+# that is not UTF-8 (tmux started without LANG, LC_ALL=C), ${#s} and ${s:0:n}
+# count bytes: labels are cut inside a character, columns go out of line
+# and the search ignores typed letters such as é. Sets LC_ALL (if set) or
+# LC_CTYPE to the first UTF-8 locale that works; costs nothing if the
+# locale already is UTF-8.
+utf8_locale() {
+	local _c='é' _all=${LC_ALL-} _ctype=${LC_CTYPE-} _locale
+	[ "${#_c}" -ne 1 ] || return 0
+	for _locale in C.UTF-8 en_US.UTF-8; do
+		if [ -n "$_all" ]; then
+			{ LC_ALL=$_locale; } 2>/dev/null
+		else
+			{ LC_CTYPE=$_locale; } 2>/dev/null
+		fi
+		[ "${#_c}" -ne 1 ] || return 0
+	done
+	# None works: leave the locale as it was.
+	if [ -n "$_all" ]; then
+		{ LC_ALL=$_all; } 2>/dev/null
+	elif [ -n "$_ctype" ]; then
+		{ LC_CTYPE=$_ctype; } 2>/dev/null
+	else
+		unset LC_CTYPE
+	fi
+	return 0
+}
+
 # truncate_label <var> <string> <width> <ellipsis>: cut <string> to <width>
 # characters, ending in <ellipsis> if it was cut.
 truncate_label() {

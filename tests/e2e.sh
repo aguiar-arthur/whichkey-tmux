@@ -101,6 +101,7 @@ bind -r H resize-pane -L 1
 bind -N "+other" O switch-client -T wkother
 bind -T wkother BSpace set -g @wk-test other-bspace
 bind -n M-z set -g @wk-test root-mz
+bind -N "Café" C-e set -g @wk-test cafe
 set -g @whichkey-search-key /
 EOF
 [ -z "$keep_work" ] || echo "set -g @whichkey-debug on" >>"$WORK/tmux.conf"
@@ -310,6 +311,13 @@ expect_fired "search: typed query, BSpace, Enter" dollar
 open "esc close" C-b /
 typed 'rtmz\r'
 expect_fired "search: characters in order find a root binding" root-mz
+
+# A locale that is not UTF-8 must not stop é being typed (utf8_locale).
+t set-environment -g LC_ALL C
+open "esc close" C-b /
+typed '\303\251\r'
+expect_fired "search: é typed with LC_ALL=C" cafe
+t set-environment -gu LC_ALL
 
 open "esc close" C-b /
 typed '\033'

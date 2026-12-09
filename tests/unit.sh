@@ -56,6 +56,17 @@ truncate_label out "abcdefgh" 5 "..."
 check "truncate_label cuts" "ab..." "$out"
 truncate_label out "abcde" 5 "..."
 check "truncate_label keeps what fits" "abcde" "$out"
+# shellcheck disable=SC2030,SC2031 # the locale changes in subshells only
+for env in "LC_ALL=C" "LANG=C"; do
+	out=$(
+		unset LC_ALL LC_CTYPE LANG
+		export "${env?}"
+		utf8_locale
+		truncate_label s "aééééé" 4 "…"
+		printf '%s %s' "${#s}" "$s"
+	)
+	check "utf8_locale with $env: cuts by character" "4 aéé…" "$out"
+done
 
 echo "-- keys"
 # What tmux sends a popup for each key (measured by typing into a real

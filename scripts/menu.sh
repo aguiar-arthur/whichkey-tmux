@@ -26,6 +26,7 @@ source "$CURRENT_DIR/lib/layout.sh"
 source "$CURRENT_DIR/lib/debug.sh"
 
 debug_init "$@"
+utf8_locale
 
 SELF="$CURRENT_DIR/menu.sh"
 SEARCH="$CURRENT_DIR/search.sh"
