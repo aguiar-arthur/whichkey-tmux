@@ -192,3 +192,6 @@ docs/                  internals docs; demo.tape/demo.conf record demo.gif
   input: an e2e test that waits for the title and types `\r` sends `\n`,
   and a typed `\177` is eaten as "erase". Wait for something the script
   draws (the popup's grid, the search's hints line).
+- `drawn` grepped the client's raw bytes: tmux flushed mid-label
+  (`+E\e[?25l…nter group`) and 18 checks failed on a correct popup. It now
+  drops escape sequences first.
