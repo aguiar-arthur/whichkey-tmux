@@ -24,6 +24,7 @@ source "$CURRENT_DIR/lib/automode.sh"
 source "$CURRENT_DIR/lib/debug.sh"
 
 debug_init "$@"
+utf8_locale
 
 client=$1
 pane=$2
