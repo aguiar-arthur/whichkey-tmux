@@ -135,7 +135,7 @@ docs/                  internals docs; demo.tape/demo.conf record demo.gif
 - [ ] `make unit` and `/bin/bash tests/unit.sh` pass.
 - [ ] `make e2e` passes; also `WHICHKEY_TMUX_LIST=plain make e2e` and
       `WHICHKEY_TMUX_LIST=all make e2e` if you touched how bindings are read.
-- [ ] After pushing, every CI job is green (tmux 3.4, 3.5a, 3.6b, 3.7c, 3.8,
+- [ ] After pushing, every CI job is green (tmux 3.4, 3.5a, 3.6b, 3.7c, 3.8a,
       macOS). If one fails, read its artifact (docs/testing.md, "Reading a CI
       failure"); do not guess.
 - [ ] Visible change: Demo workflow run, screenshots checked, GIF updated.

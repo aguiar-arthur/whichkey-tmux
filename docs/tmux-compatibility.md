@@ -1,7 +1,7 @@
 # tmux and bash compatibility
 
 whichkey-tmux supports tmux 3.4 and newer, and bash 3.2 and newer. CI runs
-the e2e test on Linux with tmux 3.4, 3.5a, 3.6b, 3.7c and 3.8, and on macOS
+the e2e test on Linux with tmux 3.4, 3.5a, 3.6b, 3.7c and 3.8a, and on macOS
 with the latest tmux and the system bash 3.2.
 
 Every quirk below was found the hard way. "Evidence" says how we know:

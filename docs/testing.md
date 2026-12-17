@@ -129,7 +129,7 @@ a call (`before`, `call_with`) and at the number of calls.
 |---|---|
 | lint | `make lint` on Ubuntu |
 | unit | Ubuntu (bash 5), macOS (`/bin/bash` 3.2) |
-| e2e (tmux X, Linux) | tmux 3.4, 3.5a, 3.6b, 3.7c, 3.8 built from release tarballs (cached); a probe step prints how that tmux answers the commands the plugin uses; `E2E_WORK` set; on failure the work directory is uploaded as artifact `e2e-tmux-X` |
+| e2e (tmux X, Linux) | tmux 3.4, 3.5a, 3.6b, 3.7c, 3.8a built from release tarballs (cached); a probe step prints how that tmux answers the commands the plugin uses; `E2E_WORK` set; on failure the work directory is uploaded as artifact `e2e-tmux-X` |
 | e2e (macOS) | Homebrew tmux, with `/bin` first in `PATH` so the scripts run on bash 3.2 |
 
 When a new tmux is released, add it to the matrix.

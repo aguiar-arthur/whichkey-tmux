@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tmux: ["3.4", "3.5a", "3.6b", "3.7c", "3.8"]
+        tmux: ["3.4", "3.5a", "3.6b", "3.7c", "3.8a"]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
