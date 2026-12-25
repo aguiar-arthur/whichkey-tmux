@@ -75,6 +75,7 @@ Then run the health check once:
 | a key in the popup | that key's binding, as if the popup were not there |
 | a `+group` key | that group's popup, titled `prefix › group` |
 | Backspace in a group | the popup one level up |
+| `C-n` / `C-p` in a popup with several pages | the next / previous page (PageDown / PageUp if you bound those) |
 | Escape | the popup closes |
 | `prefix Space` | the catalog: a menu of every binding, yours first, then tmux's |
 | Search… at the end of the catalog, or `prefix /` with `@whichkey-search-key /` | the search |

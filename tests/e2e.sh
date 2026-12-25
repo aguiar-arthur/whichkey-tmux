@@ -571,9 +571,26 @@ check "starter.conf: a group" "switch-client -T window" "$(binding prefix W)"
 
 stop
 start 10 auto.conf
-open " prefix " C-b
-expect_drawn "popup too small for every binding says how many more" "more"
-close_popup
+# The config binds C-n, so PageDown turns the pages.
+open "more (1/" C-b || fail "a popup too small for every binding has no pages"
+if drawn "NPage"; then pass "the popup names a free key for the next page"; else fail "no NPage in the popup"; fi
+mark
+typed '\033[6~'
+expect_drawn "it shows the next page" "more (2/"
+mark
+typed '\020'
+expect_drawn "C-p goes back a page" "more (1/"
+mark
+typed '\020'
+wait_for drawn "more ("
+if drawn "more (1/"; then fail "C-p on page 1 stays there"; else pass "C-p on page 1 goes to the last one"; fi
+typed q
+expect_fired "any page runs any key" q
+t bind NPage set -g @wk-test NPage
+open "more" C-b
+if drawn "more ("; then fail "the popup took a key the table binds"; else pass "no pages when the table binds the keys"; fi
+typed '\033[6~'
+expect_fired "the bound key reaches tmux" NPage
 
 [ "$failures" -eq 0 ] && echo "all passed" || echo "$failures failed"
 exit "$failures"

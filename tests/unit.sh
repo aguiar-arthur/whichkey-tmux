@@ -141,6 +141,20 @@ check "grid_layout: overflow keeps a cell for the count" "4 5 19" "$COLS $ROWS $
 grid_layout 3 200 4 100 5
 check "grid_layout: at least one column" "1 3 3" "$COLS $ROWS $SHOWN"
 
+grid_layout 40 20 4 100 5
+grid_pages 40
+check "grid_pages: the last page takes the rest" 3 "$PAGES"
+grid_layout 10 20 4 100 10
+grid_pages 10
+check "grid_pages: one page when everything fits" 1 "$PAGES"
+grid_layout 40 200 4 100 1
+grid_pages 40
+check "grid_pages: no room for a cell" "0 1" "$SHOWN $PAGES"
+free_key out " a C-n " C-n NPage
+check "free_key: skips a bound key" NPage "$out"
+free_key out " NPage C-n " C-n NPage
+check "free_key: empty when every candidate is bound" "" "$out"
+
 scroll_top out 3 0 10
 check "scroll_top: a visible row does not scroll" 0 "$out"
 scroll_top out 12 0 10

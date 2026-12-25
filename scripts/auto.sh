@@ -27,6 +27,8 @@ source "$CURRENT_DIR/lib/options.sh"
 source "$CURRENT_DIR/lib/tmux.sh"
 # shellcheck source=lib/bindings.sh
 source "$CURRENT_DIR/lib/bindings.sh"
+# shellcheck source=lib/keys.sh
+source "$CURRENT_DIR/lib/keys.sh"
 # shellcheck source=lib/layout.sh
 source "$CURRENT_DIR/lib/layout.sh"
 # shellcheck source=lib/automode.sh
@@ -142,22 +144,63 @@ want_defaults() {
 	[ "$1" -eq 0 ]
 }
 
-# render_grid: print the grid laid out by grid_layout, each cell as
-# "key → label", with one space of padding.
+# lay_out: arrange the cells in the client (grid_layout), in PAGES pages if
+# they do not fit. NEXT_KEY and PREV_KEY turn them: the keys of the catalog's
+# pages, unless this table binds them, since every key must reach tmux.
+# Without a free NEXT_KEY there is one page, and it says how many are missing.
+lay_out() {
+	local max_rows=$((height - 4)) taken=" ${WK_KEYS[*]} " hint='more (99/99)'
+	[ "$max_rows" -ge 1 ] || max_rows=1
+	CELL=$((KEY_WIDTH + 3 + TEXT_WIDTH)) PAGES=1 NEXT_KEY='' PREV_KEY=''
+	# The popup's border and padding take 4 columns.
+	grid_layout "${#CELL_KEYS[@]}" "$CELL" "$GAP" $((width - 4)) "$max_rows"
+	[ "$SHOWN" -lt "${#CELL_KEYS[@]}" ] || return 0
+	free_key NEXT_KEY "$taken" C-n NPage
+	[ -n "$NEXT_KEY" ] || return 0
+	free_key PREV_KEY "$taken" C-p PPage
+	# The last cell of a page names the key: make room for it.
+	[ "${#NEXT_KEY}" -le "$KEY_WIDTH" ] || KEY_WIDTH=${#NEXT_KEY}
+	[ "${#hint}" -le "$TEXT_WIDTH" ] || TEXT_WIDTH=${#hint}
+	CELL=$((KEY_WIDTH + 3 + TEXT_WIDTH))
+	grid_layout "${#CELL_KEYS[@]}" "$CELL" "$GAP" $((width - 4)) "$max_rows"
+	grid_pages "${#CELL_KEYS[@]}"
+	[ "$PAGES" -gt 1 ] || NEXT_KEY='' PREV_KEY=''
+}
+
+# render_pages: print every page, each ended by a form feed.
+render_pages() {
+	local page
+	for ((page = 1; page <= PAGES; page++)); do
+		render_grid "$page"
+		printf '\f'
+	done
+}
+
+# render_grid <page>: print a page of the grid laid out by lay_out, each cell
+# as "key → label", with one space of padding. If there are more pages, the
+# last cell is the key that turns them.
 render_grid() {
-	local r c i line color key label total=${#CELL_KEYS[@]}
+	local r c i n line color key label total=${#CELL_KEYS[@]} start=$((($1 - 1) * SHOWN))
 	local dim=$'\e[2m' reset=$'\e[0m'
 	for ((r = 0; r < ROWS; r++)); do
 		line=" "
 		for ((c = 0; c < COLS; c++)); do
 			i=$((c * ROWS + r))
+			n=$((start + i))
 			[ "$c" -eq 0 ] || [ "$i" -gt "$SHOWN" ] || printf -v line '%s%*s' "$line" "$GAP" ''
-			if [ "$i" -lt "$SHOWN" ]; then
+			if [ "$i" -lt "$SHOWN" ] && [ "$n" -ge "$total" ]; then
+				# The last page may not be full: keep its columns.
+				printf -v line '%s%*s' "$line" "$CELL" ''
+			elif [ "$i" -lt "$SHOWN" ] || { [ "$i" -eq "$SHOWN" ] && [ "$PAGES" -gt 1 ]; }; then
 				color=$reset
-				[ "${CELL_IS_GROUP[$i]}" = 1 ] && color=$group_sgr
+				if [ "$i" -eq "$SHOWN" ]; then
+					key=$NEXT_KEY label="more ($1/$PAGES)" color=$dim
+				else
+					key=${CELL_KEYS[$n]} label=${CELL_LABELS[$n]}
+					[ "${CELL_IS_GROUP[$n]}" = 1 ] && color=$group_sgr
+				fi
 				# Pad by hand: printf pads by bytes, which misaligns
 				# multibyte characters such as accented letters.
-				key=${CELL_KEYS[$i]} label=${CELL_LABELS[$i]}
 				printf -v line '%s%*s%s%s%s %s→%s %s%s%s%*s' "$line" \
 					$((KEY_WIDTH - ${#key})) '' "$key_sgr" "$key" "$reset" \
 					"$dim" "$reset" "$color" "$label" "$reset" $((TEXT_WIDTH - ${#label})) ''
@@ -187,25 +230,20 @@ show_popup() {
 	tmux display-popup -c "$client" -t "$pane" -E -b "$border_lines" -T "$title" \
 		-x C -y S -w "$popup_width" -h $((ROWS + 2)) \
 		"$CURRENT_DIR/popup.sh" "$client" "$pane" "$table" "$1" \
-		"$seq" "$delay" "$GROUP_KEYS" "$path" "$BACK" ||
+		"$seq" "$delay" "$GROUP_KEYS" "$path" "$BACK" "$NEXT_KEY" "$PREV_KEY" ||
 		rm -f "$1"
 }
 
 main() {
-	local max_rows content
+	local content
 	still_waiting table || return
 	read_settings
 	load_bindings "$table"
 	select_cells || return
 
-	CELL=$((KEY_WIDTH + 3 + TEXT_WIDTH))
-	max_rows=$((height - 4))
-	[ "$max_rows" -ge 1 ] || max_rows=1
-	# The popup's border and padding take 4 columns.
-	grid_layout "${#CELL_KEYS[@]}" "$CELL" "$GAP" $((width - 4)) "$max_rows"
-
+	lay_out
 	content=$(mktemp "${TMPDIR:-/tmp}/whichkey.XXXXXX")
-	render_grid >"$content"
+	render_pages >"$content"
 	show_popup "$content"
 }
 
