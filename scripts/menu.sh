@@ -158,25 +158,10 @@ order_items() {
 	fi
 }
 
-# free_key <var> <candidate>...: the first candidate no menu item uses, or
-# empty (the item is then chosen with the arrow keys).
-free_key() {
-	local _var=$1 _key _i
-	shift
-	for _key in "$@"; do
-		for ((_i = 0; _i < ${#ITEM_KEYS[@]}; _i++)); do
-			[ "${ITEM_KEYS[$_i]}" != "$_key" ] || continue 2
-		done
-		printf -v "$_var" '%s' "$_key"
-		return
-	done
-	printf -v "$_var" '%s' ''
-}
-
 # menu_args: display-menu arguments for the rows START..END of ORDER, then
 # the Search item and page navigation. Sets ARGS.
 menu_args() {
-	local i n nav key
+	local i n nav key taken=" ${ITEM_KEYS[*]} "
 	ARGS=()
 	for ((i = START; i < END; i++)); do
 		n=${ORDER[$i]}
@@ -191,20 +176,20 @@ menu_args() {
 	ARGS+=("")
 	run_command nav "$SEARCH" "$client" "$pane"
 	format_escape nav "$nav"
-	free_key key / C-s
+	free_key key "$taken" / C-s
 	ARGS+=("Search…" "$key" "$nav")
 
 	[ "$PAGES" -gt 1 ] || return 0
 	if [ "$PAGE" -lt "$PAGES" ]; then
 		menu_command nav "$client" "$pane" "$table" $((PAGE + 1))
 		format_escape nav "$nav"
-		free_key key C-n NPage
+		free_key key "$taken" C-n NPage
 		ARGS+=("Next page" "$key" "$nav")
 	fi
 	if [ "$PAGE" -gt 1 ]; then
 		menu_command nav "$client" "$pane" "$table" $((PAGE - 1))
 		format_escape nav "$nav"
-		free_key key C-p PPage
+		free_key key "$taken" C-p PPage
 		ARGS+=("Previous page" "$key" "$nav")
 	fi
 }

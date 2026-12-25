@@ -14,6 +14,19 @@ key_hex() {
 	printf -v "$1" '%02x' "$_code"
 }
 
+# free_key <var> <taken> <candidate>...: the first candidate not in <taken>,
+# a space-separated list of keys with leading and trailing spaces, or empty.
+free_key() {
+	local _var=$1 _taken=$2 _key
+	shift 2
+	for _key in "$@"; do
+		case $_taken in *" $_key "*) continue ;; esac
+		printf -v "$_var" '%s' "$_key"
+		return
+	done
+	printf -v "$_var" '%s' ''
+}
+
 # press_args <client> <table> <key>: tmux arguments that press <key> in
 # <table> on <client>, so its binding runs exactly as if typed. Sets PRESS.
 press_args() {

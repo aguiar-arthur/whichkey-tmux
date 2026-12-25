@@ -22,7 +22,8 @@ paginate() {
 # grid_layout <total> <cell> <gap> <width> <max_rows>: arrange <total> cells,
 # each <cell> wide and <gap> apart, column by column in at most <width>
 # columns and <max_rows> rows. Sets COLS, ROWS and SHOWN, the cells that fit.
-# If SHOWN < <total>, the cell after them is left for a "N more" count.
+# If SHOWN < <total>, the cell after them is left for the page keys
+# or a "N more" count.
 grid_layout() {
 	COLS=$((($4 + $3) / ($2 + $3)))
 	[ "$COLS" -ge 1 ] || COLS=1
@@ -36,6 +37,13 @@ grid_layout() {
 		COLS=$((($1 + ROWS - 1) / ROWS))
 		SHOWN=$1
 	fi
+}
+
+# grid_pages <total>: how many pages of SHOWN cells (grid_layout) <total>
+# cells take. Sets PAGES: 1 if they fit, or if a page has no room for a cell.
+grid_pages() {
+	PAGES=1
+	[ "$SHOWN" -lt 1 ] || PAGES=$((($1 + SHOWN - 1) / SHOWN))
 }
 
 # scroll_top <var> <selected> <top> <visible>: the first row to show of a

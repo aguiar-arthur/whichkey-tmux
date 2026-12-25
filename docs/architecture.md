@@ -121,7 +121,7 @@ table.) tmux then runs the binding exactly as if typed, with its own parsing,
 `-r` repeat and everything else. A group item instead runs `menu.sh` again
 for the group's table. Page items run `menu.sh` for the same table and
 another page; their keys are `C-n`/`C-p`, or `NPage`/`PPage` if the table
-binds those (`free_key`). The Search… item runs `search.sh`, with key `/`,
+binds those (`free_key`, keys.sh). The Search… item runs `search.sh`, with key `/`,
 or `C-s` if the menu already uses `/`.
 
 `is_shown` hides the keys that open the menu or the search, and what
@@ -185,7 +185,10 @@ The popup lists the bindings that differ from tmux's defaults
 adds them only when none of the user's are left once the plugin's own keys
 (the catalog, the search) are set aside, which is what a fresh install
 looks like. Cells are column-major, `key → label`, padded by character
-count. If the grid does not fit (`height - 4` rows), the last cell says
+count. If the grid does not fit (`height - 4` rows), `lay_out` cuts it into
+pages and the last cell of each names the key that turns them,
+`C-n → more (1/3)`: the catalog's page keys, or `NPage`/`PPage` if the table
+binds those. If it binds both, there is one page and the last cell says
 `… N more`.
 
 **Path.** `auto.sh` takes a fifth argument, the tables above this one
@@ -199,7 +202,8 @@ current table to the path for the next popup.
 
 1. `stty raw -echo opost min 1 time 0` before drawing, so a key typed the
    instant the popup appears is neither echoed nor line-buffered.
-2. Print the grid (no trailing newline: it would scroll the first row away).
+2. Print the first page of the grid (no trailing newline: it would scroll the
+   first row away). `choose_key` turns pages until any other key.
 3. `read_key` (input.sh): read one byte with `dd | od`. For an Escape or a
    UTF-8 lead byte, `read_rest` reads the bytes of that key and no more
    (a CSI sequence up to its final byte, SS3, Meta + a character, UTF-8
@@ -224,8 +228,8 @@ current table to the path for the next popup.
    closes the popup, switches the client to the table above and runs
    `auto.sh` at once with the shorter path.
 
-`auto.sh` writes the grid to a `mktemp` file and passes its path;
-`popup.sh` deletes it after printing (or `auto.sh` does, if the popup never
+`auto.sh` writes the pages, each ended by a form feed, to a `mktemp` file and
+passes its path; `popup.sh` deletes it once read (or `auto.sh` does, if the popup never
 opens).
 
 ## Search: search.sh and search-popup.sh

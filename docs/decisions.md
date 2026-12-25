@@ -250,3 +250,16 @@ opens the group's menu without running the commands after the switch.
 **Rejected.** Pressing the key from the catalog, then opening the menu: the
 client would be left in the group's table if the menu is closed with
 Escape.
+
+## 24. The popup turns pages with the catalog's keys, if they are free
+
+**Problem.** A grid too big for the client ended in `… N more`, with no way
+to see them. On a fresh install in an 80x24 terminal that hid two thirds of
+tmux's bindings.
+**Decision.** `C-n`/`C-p` turn pages inside the popup, as in the catalog, or
+`NPage`/`PPage` if the table binds those. The last cell of every page names
+the key. After the last page comes the first. If the table binds both keys,
+nothing is taken and the old count stays: every key must reach tmux.
+**Rejected.** Scrolling with the arrows: tmux binds them in the prefix table.
+Reopening the popup for each page, as the catalog does: it flickers, and
+reads every binding again.
