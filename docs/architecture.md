@@ -238,7 +238,7 @@ opens).
 Search… (catalog) or @whichkey-search-key
   └─ run-shell -b search.sh <client> <pane>
        read_settings        size, options, the prefix key (saved one in auto mode)
-       collect              prefix, then root; each group's table once, breadth first
+       collect              copy mode's (if the pane is in it), prefix, then root; each group's table once, breadth first
                             -> file: table SEP key SEP "C-b w n" SEP label, yours first
        display-popup -E     search-popup.sh <client> <file> <rows> <cols> <key-style>
             load_entries    E_TABLES/E_KEYS/E_SEQUENCES/E_LABELS; removes the file
@@ -247,7 +247,7 @@ Search… (catalog) or @whichkey-search-key
 ```
 
 `collect` leaves out the plugin's own keys, the `send-prefix` stand-ins,
-what `is_excluded` hides, tmux's root-table defaults (mouse and the like)
+what `is_excluded` hides, tmux's root-table defaults (mouse and the like), copy mode's mouse defaults
 and the group keys themselves (their bindings are listed instead).
 
 `filter` ranks with `match_rank` (match.sh): 0 if the text (`sequence

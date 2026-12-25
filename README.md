@@ -25,7 +25,8 @@ you install.
   shows as `+window` and gets its own popup. The title shows where you are
   (`prefix › window`), and Backspace goes back up.
 - **Search.** Type a few letters to find any binding: in the prefix table,
-  inside groups, or bound without a prefix. Each result shows the whole key
+  inside groups, bound without a prefix, or, when you are in copy mode, copy
+  mode's own. Each result shows the whole key
   sequence (`C-b w n`). Enter runs it.
 - **Useful from the first minute.** On a fresh tmux the popup shows tmux's
   own bindings. Once you add yours, it shows yours.
@@ -80,7 +81,8 @@ Then run the health check once:
 | `prefix Space` | the catalog: a menu of every binding, yours first, then tmux's |
 | Search… at the end of the catalog, or `prefix /` with `@whichkey-search-key /` | the search |
 
-**Search:** start typing. Results that contain what you typed come first,
+**Search:** start typing. Opened from copy mode, it also lists copy mode's
+bindings (vi or emacs, whichever the window uses). Results that contain what you typed come first,
 followed by those that contain its letters in order (`sw` finds "Split
 window"). Move with ↑/↓ (or `C-n`/`C-p`), press Enter to run the selected
 binding, or Escape to close. Backspace deletes a letter, `C-u` the whole

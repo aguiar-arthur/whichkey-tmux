@@ -101,9 +101,9 @@ docs/                  internals docs; demo.tape/demo.conf record demo.gif
     forwards what it does not understand. Unknown input closes the popup and
     returns the client to the root table. The popup takes a key for itself
     (Backspace to go back, the keys that turn its pages) only when the table
-    does not bind it. Read keys
-    with `read_key` (input.sh), which reads exactly one key even when several
-    arrive together; press them with `press_args` (keys.sh).
+    does not bind it. Read keys with `read_key` (input.sh), which reads
+    exactly one key even when several arrive together; press them with
+    `press_args` (keys.sh).
 12. **whichkey.tmux talks to tmux through `queue`/`run_queue`**, reading
     settings with one `read_settings` call: it runs on every tmux start and
     reload. A failing command in a tmux sequence stops the rest, so queue
