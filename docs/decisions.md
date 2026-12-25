@@ -263,3 +263,14 @@ nothing is taken and the old count stays: every key must reach tmux.
 **Rejected.** Scrolling with the arrows: tmux binds them in the prefix table.
 Reopening the popup for each page, as the catalog does: it flickers, and
 reads every binding again.
+
+## 25. Copy mode's bindings in the search, only from copy mode
+
+**Problem.** Copy mode's keys are easy to forget, and the search did not
+have them.
+**Decision.** When the pane is in copy mode (or view mode, which shares its
+keys), the search also visits `copy-mode` or `copy-mode-vi`, as `mode-keys`
+says, before the other tables. Enter presses the key in that table, like any
+other result (decision 2).
+**Rejected.** Listing them always: their commands (`send-keys -X`) fail
+outside the mode, and dozens more rows would bury the rest.

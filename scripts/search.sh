@@ -2,7 +2,7 @@
 # Opens the search: a popup that filters key bindings as you type (see
 # search-popup.sh). It lists the prefix table, the groups reachable from it,
 # and your own root-table bindings, each with the whole key sequence that
-# reaches it ("C-b w n").
+# reaches it ("C-b w n"). Opened from copy mode, it lists copy mode's first.
 #
 # Usage: search.sh <client> <pane>
 #
@@ -42,11 +42,22 @@ read_settings() {
 		border_lines '#{@whichkey-border-lines}' \
 		prefix_option '#{prefix}' \
 		prefix '#{@whichkey-prefix}' \
-		prefix2 '#{@whichkey-prefix2}'
+		prefix2 '#{@whichkey-prefix2}' \
+		mode '#{pane_mode}' \
+		mode_keys '#{mode-keys}'
 	WK_TMUX_VERSION=$version
 	label_width=${label_width:-$WK_DEFAULT_LABEL_WIDTH}
 	key_style=${key_style:-$WK_DEFAULT_KEY_STYLE}
 	border_lines=${border_lines:-$WK_DEFAULT_BORDER_LINES}
+	# The table that takes the keys pressed in this pane, if it is in a mode
+	# that has one: its bindings only work there.
+	copy_table=
+	case $mode in
+	copy-mode | view-mode)
+		copy_table=copy-mode
+		[ "$mode_keys" != vi ] || copy_table=copy-mode-vi
+		;;
+	esac
 	# In auto mode the prefix option is None and the key is saved.
 	[ "$prefix_option" = None ] || prefix=$prefix_option
 	# The catalog reports an invalid regex; here it just hides nothing.
@@ -57,11 +68,16 @@ read_settings() {
 }
 
 # collect <file>: write the searchable bindings to <file>, yours first.
-# Tables are visited breadth first from prefix and root, each once; a group
-# adds its table, reached by the keys that led to the group.
+# Tables are visited breadth first from copy mode's (if the pane is in it),
+# prefix and root, each once; a group adds its table, reached by the keys that
+# led to the group.
 collect() {
 	local tables=(prefix root) leads=("${prefix:-prefix} " '') seen=' prefix root '
 	local t=0 table lead i key label line yours='' others=''
+	if [ -n "$copy_table" ]; then
+		tables=("$copy_table" "${tables[@]}") leads=('' "${leads[@]}")
+		seen="$seen$copy_table "
+	fi
 	while [ "$t" -lt "${#tables[@]}" ]; do
 		table=${tables[$t]} lead=${leads[$t]}
 		t=$((t + 1))
@@ -70,6 +86,10 @@ collect() {
 			key=${WK_KEYS[$i]}
 			# tmux's root bindings are the mouse and the like.
 			[ "$table" != root ] || [ "${WK_IS_USER[$i]}" = 1 ] || continue
+			# Nor can a mouse binding be pressed from here.
+			if [ "$table" = "$copy_table" ] && [ "${WK_IS_USER[$i]}" = 0 ]; then
+				case $key in *Mouse* | *Wheel* | *Click*) continue ;; esac
+			fi
 			# The plugin's own keys, and its stand-ins for send-prefix.
 			case ${WK_COMMANDS[$i]} in *"$CURRENT_DIR/"*) continue ;; esac
 			case $key in

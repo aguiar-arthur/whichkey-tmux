@@ -101,6 +101,8 @@ bind -r H resize-pane -L 1
 bind -N "+other" O switch-client -T wkother
 bind -T wkother BSpace set -g @wk-test other-bspace
 bind -n M-z set -g @wk-test root-mz
+setw -g mode-keys vi
+bind -T copy-mode-vi X set -g @wk-test copy-x
 bind -N "Café" C-e set -g @wk-test cafe
 set -g @whichkey-search-key /
 EOF
@@ -322,6 +324,23 @@ t set-environment -gu LC_ALL
 open "esc close" C-b /
 typed '\033'
 if wait_for no_search; then pass "Escape closes the search"; else fail "the search stayed open"; fi
+
+in_mode() { [ "$(t display -p -t test '#{pane_in_mode}')" = "$1" ]; }
+open "esc close" C-b /
+mark
+typed copy-x
+expect_drawn "search leaves copy mode's bindings out elsewhere" "no match"
+typed '\033'
+wait_for no_search
+t copy-mode -t test
+wait_for in_mode 1
+open "esc close" C-b /
+if drawn "MouseD"; then fail "search lists copy mode's mouse bindings"; else pass "search hides copy mode's mouse bindings"; fi
+typed 'copy-x\r'
+expect_fired "search in copy mode runs a binding of yours" copy-x
+open "esc close" C-b /
+typed '-X cancel\r'
+if wait_for in_mode 0; then pass "and one of tmux's (cancel)"; else fail "search did not run copy mode's cancel"; fi
 
 before=$(t display -p '#{session_windows}')
 open " prefix " C-b Space
